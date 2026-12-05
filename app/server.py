@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import socket
+import sys
 from datetime import datetime, timezone
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,10 +29,10 @@ DEFAULT_SECRET_FILE = "/run/secrets/demo_secret"
 
 # Stable version-to-palette table, shared with docs/architecture.md.
 STABLE_PALETTES: dict[str, dict[str, str]] = {
-    "v1.0.0": {"name": "blue", "from": "#172554", "to": "#2563eb"},
-    "v1.1.0": {"name": "green", "from": "#052e16", "to": "#16a34a"},
-    "v1.2.0": {"name": "purple", "from": "#3b0764", "to": "#9333ea"},
-    "v1.3.0": {"name": "amber", "from": "#451a03", "to": "#d97706"},
+    "v1.0.0": {"name": "blue", "from": "#0b1e4b", "to": "#1d4ed8"},
+    "v1.1.0": {"name": "green", "from": "#052e16", "to": "#15803d"},
+    "v1.2.0": {"name": "purple", "from": "#3b0764", "to": "#7e22ce"},
+    "v1.3.0": {"name": "amber", "from": "#451a03", "to": "#b45309"},
 }
 
 # Captured once at process start, ISO-8601 UTC.
@@ -63,6 +64,8 @@ def resolve_secret_bytes(
         with open(secret_file, "rb") as handle:
             data = handle.read()
     except OSError:
+        # Observe misconfiguration without ever logging secret material.
+        print(f"DEMO_SECRET_FILE is set but not readable: {secret_file}", file=sys.stderr)
         return None
     return data or None
 
@@ -91,7 +94,7 @@ def palette_for(version: str) -> dict[str, str]:
     return {
         "name": "custom",
         "from": _hsl_hex(hue, saturation, 0.14),
-        "to": _hsl_hex(hue, saturation, 0.46),
+        "to": _hsl_hex(hue, saturation, 0.40),
     }
 
 
@@ -128,7 +131,7 @@ def _secret_block(configured: bool, fingerprint: object) -> str:
             + escape(str(fingerprint))
             + "</p>"
         )
-    return '<p class="mt-3 text-sm text-white/55">Not configured</p>'
+    return '<p class="mt-3 text-sm text-white/75">Not configured</p>'
 
 
 def render_html(config: Mapping[str, object], palette: Mapping[str, str], template: str) -> str:
@@ -163,6 +166,19 @@ class AppHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_HEAD(self) -> None:  # noqa: N802 (http.server naming)
+        path = urlparse(self.path).path
+        if path in ("/", "/healthz", "/info", "/static/styles.css"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        else:
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
     def do_GET(self) -> None:  # noqa: N802 (http.server naming)
         path = urlparse(self.path).path
