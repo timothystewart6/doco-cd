@@ -40,11 +40,15 @@ ${extra}"
 }
 
 stop_controller() { docker rm -f "$CTRL_NAME" >/dev/null 2>&1 || true; }
+# cleanup_all removes ONLY the controller container and its named data volume.
+# It never touches $BASE_DIR (the fixtures) so it may be called before making
+# a new fixture / starting the controller.
 cleanup_all() {
   stop_controller
   docker volume rm -f "$CTRL_DATA" >/dev/null 2>&1 || true
-  [ -d "$BASE_DIR" ] && find "$BASE_DIR" -mindepth 1 -delete >/dev/null 2>&1 || true
 }
+# Remove the fixture tree - ONLY for the very end of a script run.
+rm_fixture() { [ -d "$BASE_DIR" ] && find "$BASE_DIR" -mindepth 1 -delete >/dev/null 2>&1 || true; }
 
 # make_fixture <dirname> <welcome_text>
 make_fixture() {
@@ -57,7 +61,7 @@ compose_files:
   - compose.yaml
 reconciliation:
   enabled: true
-  events: [stop, die, kill, destroy, unhealthy]
+  events: [destroy, kill, unhealthy]
 EOF
   cat > "$dir/app/compose.yaml" <<EOF
 services:
@@ -86,6 +90,15 @@ wait_container() { # <name> <seconds>
   local i=0
   while [ "$i" -lt "$2" ]; do
     docker inspect "$1" >/dev/null 2>&1 && return 0
+    sleep 1; i=$((i+1))
+  done
+  return 1
+}
+
+wait_healthy() { # <name> <seconds>
+  local i=0
+  while [ "$i" -lt "$2" ]; do
+    [ "$(docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null)" = "healthy" ] && return 0
     sleep 1; i=$((i+1))
   done
   return 1

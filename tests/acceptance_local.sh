@@ -45,6 +45,7 @@ TA=$(date +%s.%N)
 if wait_new_id "$OLD" 45; then
   TB=$(date +%s.%N)
   log "update: new container id after $(echo "$TB - $TA" | bc)s"
+  wait_healthy gitops-demo-app-1 30 || fail "update container did not become healthy"
   sleep 2
   [ "$(container_version)" = "v1.1.0" ] && pass "update deployed v1.1.0" || fail "version not v1.1.0"
 else
@@ -58,6 +59,7 @@ git -C "$FIX" revert --no-edit HEAD >/dev/null 2>&1 || ( cd "$FIX" && git -c use
 if wait_new_id "$OLD" 45; then
   TD=$(date +%s.%N)
   log "revert: new container id after $(echo "$TD - $TC" | bc)s"
+  wait_healthy gitops-demo-app-1 30 || fail "revert container did not become healthy"
   sleep 2
   [ "$(container_version)" = "v1.0.0" ] && pass "revert restored v1.0.0" || fail "version not v1.0.0"
 else
@@ -72,6 +74,7 @@ TE=$(date +%s.%N)
 if wait_new_id "$OLD" 45; then
   TF=$(date +%s.%N)
   log "env change: recreation after $(echo "$TF - $TE" | bc)s"
+  wait_healthy gitops-demo-app-1 30 || fail "env-change container did not become healthy"
   sleep 3
   curl -s -m2 http://127.0.0.1:18080/ | grep -q "Hello Universe" \
     && pass "env change applied (Hello Universe)" || fail "welcome text not updated"
@@ -88,6 +91,7 @@ docker rm -f gitops-demo-app-1 >/dev/null 2>&1 || true
 if wait_new_id "$OLD" 45; then
   TH=$(date +%s.%N)
   log "reconciliation destroy: redeploy after $(echo "$TH - $TG" | bc)s"
+  wait_healthy gitops-demo-app-1 30 || fail "destroy-recovery container not healthy"
   pass "container restored after docker rm (destroy/kill event -> redeploy)"
 else
   fail "reconciliation destroy: NOT restored within 45s"
@@ -154,4 +158,5 @@ docker inspect "$CTRL_NAME" >/dev/null 2>&1 && pass "controller still healthy (n
 echo
 echo "==== results: $((6 - FAILED)) scenarios OK, $FAILED FAILED (see FAIL lines) ===="
 cleanup_all
+rm_fixture
 exit $((FAILED > 0))
