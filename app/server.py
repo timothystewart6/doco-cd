@@ -120,6 +120,17 @@ def info_payload(config: Mapping[str, object]) -> dict[str, object]:
     return {key: config[key] for key in INFO_KEYS}
 
 
+def _secret_block(configured: bool, fingerprint: object) -> str:
+    """Render the secret fingerprint line or the unconfigured placeholder."""
+    if configured:
+        return (
+            '<p class="mt-3 break-all font-mono text-base font-semibold sm:text-lg">'
+            + escape(str(fingerprint))
+            + "</p>"
+        )
+    return '<p class="mt-3 text-sm text-white/55">Not configured</p>'
+
+
 def render_html(config: Mapping[str, object], palette: Mapping[str, str], template: str) -> str:
     fingerprint = config["secret_fingerprint"]
     configured = fingerprint is not None
@@ -135,8 +146,7 @@ def render_html(config: Mapping[str, object], palette: Mapping[str, str], templa
         "grad_from": escape(palette["from"]),
         "grad_to": escape(palette["to"]),
         "secret_fingerprint": escape(str(fingerprint)),
-        "secret_shown": "" if configured else "hidden",
-        "secret_unset_shown": "hidden" if configured else "",
+        "secret_lines": _secret_block(configured, fingerprint),
     }
     return Template(template).safe_substitute(values)
 
