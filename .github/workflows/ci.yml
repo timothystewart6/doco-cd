@@ -1,0 +1,106 @@
+# CI for the doco-cd GitOps demo.
+#
+# Scope: build/test the demo app and validate every Compose file in the repo.
+# This workflow NEVER deploys anything. Deployment is done exclusively by the
+# Doco-CD controller (see docs/architecture.md). Images are only built here as
+# throwaway CI artifacts; publishing happens in publish-images.yml on tags.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  app-build-and-test:
+    name: Build app image and run tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # Pinned to a stable major version; maintained by the Docker/GitHub org.
+        uses: actions/checkout@v4
+
+      - name: Build CI image
+        # APP_VERSION=ci-test lets us assert the build-arg is actually wired
+        # into the app's /info output.
+        run: |
+          docker build \
+            -f app/Dockerfile \
+            --build-arg APP_VERSION=ci-test \
+            -t gitops-demo:ci-test \
+            app/
+
+      - name: Run container and wait for /healthz
+        run: |
+          docker run -d --name gitops-demo-ci -p 8080:8080 gitops-demo:ci-test
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
+            if [ "$code" = "200" ]; then
+              echo "healthz returned 200 after ${i} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "healthz did not return 200 within 60s" >&2
+          docker logs gitops-demo-ci >&2 || true
+          exit 1
+
+      - name: Assert /info reports ci-test version
+        run: |
+          info=$(curl -sf http://127.0.0.1:8080/info)
+          echo "/info: $info"
+          echo "$info" | grep -q '"version":"ci-test"'
+
+      - name: Run pytest in python:3.12 container
+        # The app has zero runtime pip dependencies, so tests run against a
+        # plain python:3.12 image with pytest installed on the fly. app/ is
+        # mounted read-write so pytest can write its cache.
+        run: |
+          docker run --rm \
+            -v "$PWD/app:/app" \
+            -w /app \
+            python:3.12 \
+            sh -c "pip install --no-cache-dir pytest && pytest"
+
+      - name: Remove CI container
+        if: always()
+        run: docker rm -f gitops-demo-ci || true
+
+  compose-validation:
+    name: Validate all compose files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # Pinned to a stable major version; maintained by the Docker/GitHub org.
+        uses: actions/checkout@v4
+
+      - name: Validate every compose file with docker compose config
+        # config -q parses and normalizes each file without pulling images or
+        # contacting any Docker host. Every file is REQUIRED: if one is missing
+        # the job fails, so this also guards against accidental deletions or
+        # renames of tracked deployment manifests.
+        run: |
+          set -euo pipefail
+          files=(
+            deployments/docker-01/compose.yaml
+            deployments/docker-02/compose.yaml
+            bootstrap/compose.yaml
+            examples/single-host/compose.yaml
+            examples/multi-host/compose.yaml
+            examples/secrets/env-var/compose.yaml
+            examples/secrets/native-compose-secret/compose.yaml
+          )
+          status=0
+          for file in "${files[@]}"; do
+            if docker compose -f "$file" config -q; then
+              echo "OK: $file"
+            else
+              echo "FAIL: $file" >&2
+              status=1
+            fi
+          done
+          exit "$status"
