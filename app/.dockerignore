@@ -1,0 +1,10 @@
+.git/
+.dockerignore
+Dockerfile
+compose.dev.yaml
+README.md
+node_modules/
+static/
+tests/
+__pycache__/
+*.pyc
