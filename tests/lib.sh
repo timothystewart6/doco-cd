@@ -62,6 +62,9 @@ compose_files:
 reconciliation:
   enabled: true
   events: [destroy, kill, unhealthy]
+# Safety on a shared engine: never prune unrelated images or orphans.
+remove_orphans: false
+prune_images: false
 EOF
   cat > "$dir/app/compose.yaml" <<EOF
 services:
