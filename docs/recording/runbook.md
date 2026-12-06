@@ -18,7 +18,7 @@ Fill these in before recording:
 
 Standing facts:
 
-- Controller image: `ghcr.io/kimdre/doco-cd:v0.139.0`. Controller runs from
+- Controller image: `ghcr.io/kimdre/doco-cd:0.139.0`. Controller runs from
   `bootstrap/` on the controller host.
 - Watched branch for segments 3 through 14 is **`recording/initial`** (deployments
   empty at seed). `main` is the reference branch and is only shown, never watched.
@@ -50,11 +50,19 @@ Segment version plan (agreed sequence):
 These contract items must be confirmed against v0.139.0 before shooting, because
 segments depend on them:
 
-1. Graceful no-op when a deployment's `working_dir` is empty/absent. Segment 2 needs
-   the controller to sit quietly on `recording/initial` with empty `deployments/`.
-2. `die`/`stop` reconciliation events actually restore a removed/stopped container
-   without a Git change. Segment 8 depends on this.
+1. Graceful no-op when a deployment's `working_dir` is empty/absent. **VERIFIED**
+   (tests/RESEARCH.md sec.7 row 7): error logged, retried next poll, no crash, no
+   destructive action. Segment 2 is safe.
+2. Reconciliation restores a removed/stopped container without a Git change.
+   **VERIFIED** (tests/RESEARCH.md sec.7 rows 6a-6e): `docker rm` -> redeploy
+   ~1.2-1.5s via the `destroy`/`kill` events; `docker stop` -> restart ~11s. The
+   shipped config uses `events: [destroy, kill, unhealthy]`; `die`/`stop` were
+   dropped because they race normal git redeploys. Segment 8 is safe.
 3. The SSH context to `<HOST2_IP>` works from inside the controller container.
+   **PENDING live host**: SSH transport and a passphrase-free key are reachable, and
+   the full run is staged in `tests/second-engine.sh` / `tests/scenario_multi_host.sh`,
+   but the end-to-end deploy through a named `ssh://` context must be run against the
+   real `docker-02` VM (or the dind helper) before recording.
 
 Log results in [verification.md](../verification.md).
 

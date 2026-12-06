@@ -6,7 +6,7 @@ We are a demonstration project, not an official distribution or fork.
 
 ## Pinned versions (tested)
 
-- Doco-CD controller image: `ghcr.io/kimdre/doco-cd:v0.139.0` (current stable, released 2026-11-30).
+- Doco-CD controller image: `ghcr.io/kimdre/doco-cd:0.139.0` (current stable, released 2026-11-30).
 - Compose file spec: native Docker Compose v2 (`compose.yaml`), no custom DSL.
 - Demo app runtime: Python 3.12, Tailwind CSS 4.3.x compiled at build time.
 - Tested locally: Docker Engine 29.10.1, Docker Compose v5.8.1.
