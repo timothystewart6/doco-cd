@@ -38,18 +38,19 @@ reconciliation:
   # Events we EMPIRICALLY verified on v0.139.0 against a real controller:
   #   destroy  -> removed container is re-DEPLOYED (new container), ~1-2s
   #   kill     -> killed/stopped container is RESTARTED in place, ~10-11s
-  #   die      -> any container exit triggers reconciliation (observed firing)
-  #   stop     -> graceful stop triggers a restart (documented action: restart)
   #   unhealthy-> health-check failure triggers a restart (documented; startup
   #               unhealthy path observed in logs)
+  # NOTE: `die` and `stop` are DELIBERATELY OMITTED. They also fire on every
+  # normal git-driven redeploy (the old container is stopped/killed), which
+  # made reconciliation race the update and wedge the next commit behind the
+  # 3m timeout in a clean acceptance run. `destroy`/`kill`/`unhealthy` keep
+  # docker rm / docker stop / health-failure recovery without that interference.
   # Note: even with NO events list doco-cd still heals a stopped/removed
   # container at the next poll via change-detection ("replicas mismatch
   # want 1 got 0", V 1.0.0), but events make it near-instant.
   events:
-    - stop
-    - die
-    - kill
     - destroy
+    - kill
     - unhealthy
   # restart_timeout 10s (default) is long enough for SIGTERM; the demo app
   # ignores SIGTERM, so docker stop escalates to SIGKILL (kill event) which we
@@ -75,9 +76,7 @@ prune_images: false
 reconciliation:
   enabled: true
   events:
-    - stop
-    - die
-    - kill
     - destroy
+    - kill
     - unhealthy
   restart_timeout: 10s

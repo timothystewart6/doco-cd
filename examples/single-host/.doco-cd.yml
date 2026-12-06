@@ -9,4 +9,4 @@ remove_orphans: false
 prune_images: false
 reconciliation:
   enabled: true
-  events: [stop, die, kill, destroy, unhealthy]
+  events: [destroy, kill, unhealthy]

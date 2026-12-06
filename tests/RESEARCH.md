@@ -181,10 +181,17 @@ real pullable tag `:0.139.0` and documents this.** Architecture.md says
 | 7 | empty/missing `working_dir` or missing compose file | **PASS (graceful no-op)** | error logged `could not find compose file ...`, job completed with errors, retried next poll, NO crash, NO destructive action, other project untouched |
 
 **Reconciliation takeaway (for .doco-cd.yml):** `destroy` + `kill` are the two
-really load-bearing events for the demo (docker rm / docker stop). `stop`,
-`die`, `unhealthy` also fire [verified: `die` observed triggering reconciliation
-in the event stream; `unhealthy` documented and the `startup_unhealthy` restart
-path was observed in logs]. Even with reconciliation off, polling heals a
+really load-bearing events for the demo (docker rm / docker stop). I originally
+shipped `[stop, die, kill, destroy, unhealthy]`, but a full clean acceptance
+run exposed a real problem: `die`/`stop` also fire on every NORMAL git-driven
+redeploy (old container is stopped/killed), and the resulting reconciliation
+raced the ongoing update, wedging the NEXT commit behind the 3m deployment
+timeout (revert and env-change scenarios failed in that run). The final
+deliverable uses **`events: [destroy, kill, unhealthy]`** - recovery for the
+two demo actions plus health failures, without interfering with ordinary
+updates. `die`/`stop` remain available (verified to fire) but are documented as
+risky on a long-running server (matches the upstream deployments-repo example
+which uses only `[unhealthy]`). Even with reconciliation off, polling heals a
 stopped/removed container at the next poll, so the demo is robust either way;
 events just make it near-instant.
 
