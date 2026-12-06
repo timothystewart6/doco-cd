@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://doco.cd/latest/schemas/deploy.schema.json
+# Doco-CD deployment configuration (verified against Doco-CD v0.139.0).
+#
+# Discovery is EXPLICIT (no auto_discovery), so bootstrap/, examples/, tests/
+# and app/ are never deployed accidentally. Only the two deployments below run.
+#
+# Project-name rule: stack names must be unique per Docker context, but the
+# SAME name is allowed on different contexts (verified: the stack lock key is
+# "<context>/<name>", see internal/lock/lock.go). Both entries use
+# `name: gitops-demo` exactly as in docs/architecture.md.
+
+# ---------------------------------------------------------------- docker-01
+# docker-01 is the LOCAL default Docker context (host engine socket mounted at
+# /var/run/docker.sock). The contract says docker-01 uses the default context,
+# so `context` is intentionally OMITTED here; an empty context means "default"
+# in doco-cd v0.139.0. We do NOT create a named `docker-01` alias; the named
+# context path is demonstrated on docker-02 instead.
+---
+name: gitops-demo
+working_dir: deployments/docker-01
+# compose_files: default is the standard compose file names, so it can stay
+# omitted. Kept explicit-only out of necessity: nothing special here.
+# environment: (none) - per-host literal values live in the compose file.
+
+# remove_orphans defaults to TRUE in v0.139.0. On a shared local host we keep
+# it explicitly FALSE to guarantee doco-cd never removes a container that a
+# compose edit or a label change stopped being "defined" by our file. Safe,
+# verifiable no-op for this demo; the only orphans compose would ever see are
+# ours.
+remove_orphans: false
+# prune_images defaults to TRUE in v0.139.0 and prunes docker images no longer
+# used by ANY service on the (possibly shared) engine. Disabled for the demo
+# so we never remove unrelated homelab images.
+prune_images: false
+
+reconciliation:
+  enabled: true
+  # Events we EMPIRICALLY verified on v0.139.0 against a real controller:
+  #   destroy  -> removed container is re-DEPLOYED (new container), ~1-2s
+  #   kill     -> killed/stopped container is RESTARTED in place, ~10-11s
+  #   unhealthy-> health-check failure triggers a restart (documented; startup
+  #               unhealthy path observed in logs)
+  # NOTE: `die` and `stop` are DELIBERATELY OMITTED. They also fire on every
+  # normal git-driven redeploy (the old container is stopped/killed), which
+  # made reconciliation race the update and wedge the next commit behind the
+  # 3m timeout in a clean acceptance run. `destroy`/`kill`/`unhealthy` keep
+  # docker rm / docker stop / health-failure recovery without that interference.
+  # Note: even with NO events list doco-cd still heals a stopped/removed
+  # container at the next poll via change-detection ("replicas mismatch
+  # want 1 got 0", V 1.0.0), but events make it near-instant.
+  events:
+    - destroy
+    - kill
+    - unhealthy
+  # restart_timeout 10s (default) is long enough for SIGTERM; the demo app
+  # ignores SIGTERM, so docker stop escalates to SIGKILL (kill event) which we
+  # handle above.
+  restart_timeout: 10s
+
+# timeout: default 3m. Deployment of the demo image takes ~10-20s; 3m is fine.
+# destroy is left DISABLED (default): removing files from git must never remove
+# containers during the demo.
+# retry: default (unlimited, no delay) keeps a transient failure converging.
+
+# ---------------------------------------------------------------- docker-02
+# docker-02 is a REMOTE Docker context (SSH transport: ssh://automation@host).
+# `context: docker-02` must exist in the mounted ~/.docker context store
+# (bootstrap/prepare-host.sh creates it). DOCKER_HOST must NOT be set in the
+# controller (it would override the context - documented warning).
+---
+name: gitops-demo
+context: docker-02
+working_dir: deployments/docker-02
+remove_orphans: false
+prune_images: false
+reconciliation:
+  enabled: true
+  events:
+    - destroy
+    - kill
+    - unhealthy
+  restart_timeout: 10s
