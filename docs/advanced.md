@@ -28,7 +28,7 @@ The two things that define a controller are:
    [multi-host.md](multi-host.md).
 
 ✅ **VERIFIED** poll-based bootstrap on the local engine with
-`ghcr.io/kimdre/doco-cd:v0.139.0` on Docker Engine 29.10.1 / Compose v5.8.1.
+`ghcr.io/kimdre/doco-cd:0.139.0` on Docker Engine 29.10.1 / Compose v5.8.1.
 
 ⚠️ **NOT VERIFIED HERE** the upstream self-updating bootstrap flow
 (`bootstrap.sh`, Option A in upstream Getting Started). This demo runs the controller
@@ -126,10 +126,13 @@ worth knowing:
 - Flapping health checks are suppressed after `restart_limit` (default 5) restarts
   in `restart_window` (default 5m).
 
-⚠️ **NOT VERIFIED HERE** the `die`/`stop` restore behavior on v0.139.0 in this repo.
-The architecture contract flags it as a must-verify before recording. Also verify the
-graceful no-op when `working_dir` or `compose_files` are absent, which the clean
-recording state depends on.
+✅ **VERIFIED** on v0.139.0 (tests/RESEARCH.md sec.7): a removed container is
+re-deployed in ~1.2-1.5s via the `destroy`/`kill` reconciliation events, and a stopped
+container restarts in ~11s. Even with reconciliation off, the next poll heals a
+stopped/removed container via change detection (~15s). The shipped config uses
+`events: [destroy, kill, unhealthy]`; `die`/`stop` are excluded because they race
+normal git redeploys. The graceful no-op when `working_dir`/`compose_files` are absent
+is also verified (error logged, retried, no crash, no destructive action).
 
 ## Docker contexts and SSH auth
 

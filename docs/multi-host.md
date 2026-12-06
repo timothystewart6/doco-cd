@@ -76,7 +76,7 @@ for SSH contexts the keys as well:
 ```yaml
 services:
   doco-cd:
-    image: ghcr.io/kimdre/doco-cd:v0.139.0
+    image: ghcr.io/kimdre/doco-cd:0.139.0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ~/.docker:/root/.docker:ro    # context metadata, needed for all named contexts

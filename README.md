@@ -7,7 +7,7 @@ to deploy or update your apps.
 
 This is a **demonstration project**, not an official distribution or fork of Doco-CD.
 It uses the upstream project pinned to
-`ghcr.io/kimdre/doco-cd:v0.139.0`. All Doco-CD behavior comes from upstream. This repo
+`ghcr.io/kimdre/doco-cd:0.139.0`. All Doco-CD behavior comes from upstream. This repo
 just shows how to set it up and use it in a realistic homelab-style setup.
 
 ![Quickstart demo](images/quickstart.png)

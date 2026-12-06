@@ -16,7 +16,7 @@ Deliberate guardrails:
   The reserved recording PR moves it to v1.3.0 (amber).
 - **`docker-02` and the controller are untouched.** Dependabot does not manage
   `deployments/docker-02/` and cannot touch the Doco-CD controller pin
-  (`ghcr.io/kimdre/doco-cd:v0.139.0`) or the controller image.
+  (`ghcr.io/kimdre/doco-cd:0.139.0`) or the controller image.
 
 ## Review and merge flow
 

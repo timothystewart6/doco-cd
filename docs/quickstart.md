@@ -9,7 +9,7 @@ Git. It is the minimal path, on purpose.
   and `docker compose version` should both work).
 - A Git repository you can push to. GitHub, GitLab, Gitea, Forgejo, or any other Git
   server. Public or private.
-- Doco-CD itself, run as a container: `ghcr.io/kimdre/doco-cd:v0.139.0`.
+- Doco-CD itself, run as a container: `ghcr.io/kimdre/doco-cd:0.139.0`.
 - The public demo image `ghcr.io/timothystewart6/doco-cd-demo`, no pull secrets needed.
 
 ## What this does NOT require
@@ -66,7 +66,7 @@ docker run -d \
   reference: main
   interval: 60
 ' \
-  ghcr.io/kimdre/doco-cd:v0.139.0
+  ghcr.io/kimdre/doco-cd:0.139.0
 ```
 
 Two details that matter:
