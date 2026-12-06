@@ -5,7 +5,7 @@
 # the final published tags on ghcr.io/timothystewart6/doco-cd-demo.
 services:
   app:
-    image: ghcr.io/timothystewart6/doco-cd-demo:v1.0.0
+    image: ghcr.io/timothystewart6/doco-cd-demo:v1.2.0
     restart: unless-stopped
     ports:
       # Container port 8080 published on the docker-01 host. When running both
