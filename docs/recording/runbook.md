@@ -425,14 +425,18 @@ To re-shoot any segment from a clean base:
 
 Record measured values here as takes are verified. Do not fill in estimates.
 
+Measured locally against a real controller (tests/RESEARCH.md sec.7, local git
+polling with `watch: true`). With GitHub polling add up to one poll interval for
+detection. Values are from clean sequenced takes on the shared local engine.
+
 | Segment | Push to log detection | Detection to healthy app | Notes |
 |---|---|---|---|
-| 4 first deploy | TBD | TBD | |
-| 5 image update | TBD | TBD | |
-| 6 revert | TBD | TBD | |
-| 7 env change | TBD | TBD | |
-| 8 reconciliation | TBD | TBD | Event type used |
-| 10 second host | TBD | TBD | SSH overhead vs local |
+| 4 first deploy | ~1s (local watch) | ~1-2s to pulling, container healthy shortly after | interval-bound on GitHub |
+| 5 image update | ~1s | new container ~12-18s, job ~19s incl. healthy wait | |
+| 6 revert | ~1s | new container ~12.5s | |
+| 7 env change | ~1s | new container ~12.4s | new container id, version unchanged |
+| 8 reconciliation | n/a (no git change) | `docker rm` -> redeploy ~1.2-1.5s (`destroy`/`kill`); `docker stop` -> restart ~11s | event type used: destroy/kill |
+| 10 second host | TBD | TBD | SSH overhead vs local, live host pending |
 | 11 independent update | TBD | TBD | |
 | 12 both-host update | TBD | TBD | |
 | 13 rotation redeploy | TBD | TBD | Cache TTL in effect |
