@@ -85,9 +85,16 @@ def _hsl_hex(hue: float, saturation: float, lightness: float) -> str:
 
 
 def palette_for(version: str) -> dict[str, str]:
-    """Deterministic palette: stable table first, hash-based fallback after."""
-    if version in STABLE_PALETTES:
-        return dict(STABLE_PALETTES[version])
+    """Deterministic palette: stable table first, hash-based fallback after.
+
+    The publish workflow passes APP_VERSION without the leading "v" (see
+    publish-images.yml), so the stable-table lookup also accepts the plain
+    numeric form. The hash fallback always runs on the original string.
+    """
+    normalized = version[1:] if version[:1] == "v" and version[1:2].isdigit() else version
+    lookup_key = "v" + normalized
+    if lookup_key in STABLE_PALETTES:
+        return dict(STABLE_PALETTES[lookup_key])
     digest = hashlib.sha256(version.encode("utf-8")).hexdigest()
     hue = int(digest[:8], 16) / 0xFFFFFFFF
     saturation = 0.55 + (int(digest[8:16], 16) / 0xFFFFFFFF) * 0.35
