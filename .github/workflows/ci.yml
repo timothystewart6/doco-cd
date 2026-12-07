@@ -53,7 +53,7 @@ jobs:
         run: |
           info=$(curl -sf http://127.0.0.1:8080/info)
           echo "/info: $info"
-          echo "$info" | grep -q '"version":"ci-test"'
+          echo "$info" | jq -e '.version == "ci-test"' >/dev/null
 
       - name: Run pytest in python:3.12 container
         # The app has zero runtime pip dependencies, so tests run against a
@@ -89,8 +89,8 @@ jobs:
             deployments/docker-01/compose.yaml
             deployments/docker-02/compose.yaml
             bootstrap/compose.yaml
-            examples/single-host/compose.yaml
-            examples/multi-host/compose.yaml
+            examples/single-host/app/compose.yaml
+            examples/single-host/doco-cd/compose.yaml
             examples/secrets/env-var/compose.yaml
             examples/secrets/native-compose-secret/compose.yaml
           )
