@@ -6,7 +6,7 @@ services:
       - "${GITOPS_DEMO_PORT:-8080}:8080"
     environment:
       DOCKER_HOST_NAME: docker-01
-      WELCOME_MESSAGE: Hello World
+      WELCOME_MESSAGE: Hello Universe
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
       interval: 10s
