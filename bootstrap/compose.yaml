@@ -9,6 +9,8 @@ services:
       GIT_AUTH_DOMAINS: "${GIT_AUTH_DOMAINS:-- domains: [github.com]}"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ~/.docker:/root/.docker:ro
+      - ~/.ssh:/root/.ssh:ro
       - ./poll.yaml:/etc/doco-cd/poll.yaml:ro
       - controller-data:/data
 
