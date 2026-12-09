@@ -24,7 +24,7 @@ def test_info_has_exactly_contracted_keys(run_server):
     assert payload["container_hostname"]
     assert payload["container_ip"]
     assert payload["secret_fingerprint"] == secret_fingerprint(ENV_SECRET.encode())
-    datetime.fromisoformat(payload["started_at"])  # valid ISO-8601
+    datetime.fromisoformat(payload["started_at"])
     assert payload["started_at"].endswith("+00:00")
 
 

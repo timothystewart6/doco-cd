@@ -47,4 +47,4 @@ def test_fingerprint_shape():
     fp = secret_fingerprint(b"anything")
     assert fp.startswith("sha256:")
     assert len(fp) == len("sha256:") + 12
-    int(fp.split(":")[1], 16)  # valid hex
+    int(fp.split(":")[1], 16)

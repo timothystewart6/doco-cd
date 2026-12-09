@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Shared helpers for the acceptance scripts. Sourced, not executed.
-#
 # SAFETY: everything these scripts create uses the prefixes set below
 # (controller name, data volume, fixture dirs). Cleanup only touches those
 # exact names/globs. Never docker system prune, never touch unrelated
@@ -17,8 +15,6 @@ log()  { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 pass() { printf 'PASS  %s\n' "$*"; }
 fail() { printf 'FAIL  %s\n' "$*"; FAILED=$((FAILED+1)); }
 
-# start_controller <fixture_dir_name> [extra_poll_yaml]
-# Mounts BASE_DIR read-only at /local-repos so `url: /local-repos/<name>` works.
 start_controller() {
   local name="$1" extra="${2:-}" poll
   poll="- source: git
@@ -50,7 +46,6 @@ cleanup_all() {
 # Remove the fixture tree - ONLY for the very end of a script run.
 rm_fixture() { [ -d "$BASE_DIR" ] && find "$BASE_DIR" -mindepth 1 -delete >/dev/null 2>&1 || true; }
 
-# make_fixture <dirname> <welcome_text>
 make_fixture() {
   local dir="$BASE_DIR/$1" welcome="${2:-Hello World}"
   mkdir -p "$dir/app"
@@ -84,12 +79,12 @@ EOF
     git -c user.email=test@local -c user.name=test commit -qm initial )
 }
 
-commit_fixture() { # commit current fixture changes (call from repo dir)
+commit_fixture() {
   git add -A
   git -c user.email=test@local -c user.name=test commit -qm "$1"
 }
 
-wait_container() { # <name> <seconds>
+wait_container() {
   local i=0
   while [ "$i" -lt "$2" ]; do
     docker inspect "$1" >/dev/null 2>&1 && return 0
@@ -98,7 +93,7 @@ wait_container() { # <name> <seconds>
   return 1
 }
 
-wait_healthy() { # <name> <seconds>
+wait_healthy() {
   local i=0
   while [ "$i" -lt "$2" ]; do
     [ "$(docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null)" = "healthy" ] && return 0
@@ -114,7 +109,6 @@ container_version() {
     || echo none
 }
 
-# wait_new_id <old_id> <seconds> : echo 1 once the container id differs
 wait_new_id() {
   local old="$1" secs="$2" i=0
   while [ "$i" -lt "$secs" ]; do

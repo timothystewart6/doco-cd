@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Local second Docker engine for the docker-02 context tests.
-#
-# Strategy (matches docs/architecture.md): a disposable Docker-in-Docker
-# container exposes its engine socket via a bind-mounted path, and a docker
-# context `docker-02` points at it. Doco-CD reads the context from the mounted
-# ~/.docker store and connects over that transport. This validates the full
-# "named context -> second engine" path WITHOUT a real remote host.
-#
-# The SSH transport variant (ssh://user@host) is covered by prepare-host.sh;
-# on this host the sshd listener is reachable (ss -ltn showed :22) and the
-# context endpoint works, but the end-to-end deploy-over-SSH scenario should be
-# run against the real demo VMs (docker-02.local.techtronic.us) once provisioned.
-#
 # SAFETY: creates ONLY the dind container (doco-dind-*) + docker-02 context.
 set -euo pipefail
 

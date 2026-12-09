@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Acceptance scenarios against a REAL local Doco-CD controller (v0.139.0)
-# using local-filesystem git polling (source: git, url: /path). The demo app
-# image used is the locally built `gitops-demo:vX.Y.Z` (exists on this host;
-# matches ghcr.io/timothystewart6/doco-cd-demo behavior). Scenarios:
-#   1. controller boots + polls a local git repo (successful repo access)
-#   2. compose deploy creates a container
-#   3. image tag change + commit redeploys (measured)
-#   4. revert restores the previous version
-#   5. env var change recreates the container (new container ID)
-#   6. reconciliation: docker rm -> restored; docker stop -> restored
-#   7. missing compose / empty working_dir -> graceful no-op
-# Prints PASS/FAIL + timings. Cleans up only its own resources.
-#
-# Usage:  sudo not needed if docker works for your user.  bash tests/acceptance_local.sh
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -83,8 +69,7 @@ else
 fi
 
 log "--- [6] reconciliation ---"
-sleep 5   # let the last deployment settle
-# 6a destroy event: docker rm -> redeploy
+sleep 5
 OLD="$(container_id)"
 TG=$(date +%s.%N)
 docker rm -f gitops-demo-app-1 >/dev/null 2>&1 || true
@@ -96,7 +81,6 @@ if wait_new_id "$OLD" 45; then
 else
   fail "reconciliation destroy: NOT restored within 45s"
 fi
-# 6b stop event: docker stop -> restarted (same or new container, running again)
 sleep 5
 TG=$(date +%s.%N)
 docker stop -t 3 gitops-demo-app-1 >/dev/null 2>&1 || true
@@ -149,9 +133,6 @@ NUM=$(docker ps -a --filter label=com.docker.compose.project=gitops-demo-empty -
 docker logs "$CTRL_NAME" --since 30s 2>&1 | grep -qi "could not find compose file" \
   && pass "missing compose logged gracefully (no crash)" \
   || fail "no graceful error log for missing compose"
-# note: repo1's own gitops-demo app is expected to be re-deployed by the same
-# controller (in-memory state is lost on restart, restored on next poll). Only
-# the EMPTY fixture must stay a no-op.
 docker inspect "$CTRL_NAME" >/dev/null 2>&1 && pass "controller still healthy (no crash)" \
   || fail "controller crashed"
 

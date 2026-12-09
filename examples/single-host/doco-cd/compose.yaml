@@ -1,6 +1,3 @@
-# Minimal controller for the single-host example. Self-contained and
-# independent of bootstrap/: only the local socket, persistent data and poll
-# file are needed. No ~/.docker / ~/.ssh mounts (no remote contexts).
 services:
   doco-cd:
     image: ghcr.io/kimdre/doco-cd:0.139.0

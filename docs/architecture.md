@@ -108,15 +108,12 @@ Same mapping in app, docs, screenshots, runbook.
   `target-branch: recording/dependabot`, demo image only. It will NOT touch the
   controller image or Doco-CD release pin.
 
-## Branch / recording strategy (approved)
+## Branch structure
 
-- `main`: complete reference project (deployments populated).
-- `recording/initial`: same repo, `deployments/` empty (clean start); Doco-CD
-  watches this branch during chronological recording.
-- `recording/dependabot`: `deployments/docker-01/compose.yaml` pinned to `v1.2.0`;
-  Dependabot's target branch. Genuine PR `v1.2.0 -> v1.3.0` reserved for recording.
-- Repeatable reset: recreate/rebase `recording/initial` from the seed commit;
-  no force-push of shared history required.
+- `main` is the complete reference project, including source, tests and documentation.
+- Numbered `recording/03-introduction` through `recording/09-dependabot` are minimal section checkpoints. See [the recording runbook](recording/runbook.md) for their contents and starting states.
+- `recording/initial` is a legacy clean-start branch. `recording/dependabot` remains the actual Dependabot target; the numbered final checkpoint points its poll configuration at that target to preserve the existing bot PR.
+- Start a new take from a checkpoint on a fresh branch; never force-push shared history.
 
 ## Environment notes (local dev/testing)
 

@@ -1,28 +1,13 @@
-# docker-02 (remote SSH engine) compose file for the gitops-demo app.
-# Native Compose v2, no custom DSL (arch contract).
-# Image tag is written DIRECTLY here (no tag indirection) so the demo can edit
-# the tag and let Doco-CD redeploy. Pinned to v1.0.0 (blue) - lead coordinates
-# the final published tags on ghcr.io/timothystewart6/doco-cd-demo.
 services:
   app:
     image: ghcr.io/timothystewart6/doco-cd-demo:v1.0.0
     restart: unless-stopped
     ports:
-      # Container port 8080 published on the docker-02 host. When running both
-      # engines on ONE machine for local testing, override the HOST side, e.g.
-      # GITOPS_DEMO_PORT=8081.
       - "${GITOPS_DEMO_PORT:-8080}:8080"
     environment:
       DOCKER_HOST_NAME: docker-02
       WELCOME_MESSAGE: Hello World
-      # DEMO_SECRET is injected from an external secret provider during the
-      # secrets segment of the demo. When unset here, the app reports
-      # secret_fingerprint: null (disposable random secrets only).
-      # DEMO_SECRET: "${DEMO_SECRET}"
-      # Native Compose secret (environment-backed, works over remote contexts).
       DEMO_SECRET_FILE: /run/secrets/demo_secret
-    # secrets:
-    #   - demo_secret
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
       interval: 10s
@@ -30,9 +15,3 @@ services:
       start_period: 5s
       retries: 3
 
-# Native Compose secret for the secrets segment (see examples/secrets/).
-# environment-backed so the value survives a remote (docker-02 SSH) context -
-# `file: ...` secrets do NOT work over remote contexts (documented limitation).
-# secrets:
-#   demo_secret:
-#     environment: DEMO_SECRET

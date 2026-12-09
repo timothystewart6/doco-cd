@@ -32,9 +32,7 @@ Deliberate guardrails:
 ✅ **VERIFIED** the dependabot config file matches the contract (ecosystem, directory,
 target branch, image scope).
 
-⚠️ **NOT VERIFIED HERE** a live Dependabot PR. The v1.2.0 to v1.3.0 PR on
-`recording/dependabot` is reserved for the recording, and results will be logged in
-[verification.md](verification.md).
+[PR #4](https://github.com/timothystewart6/doco-cd/pull/4) is the genuine Dependabot proposal, from v1.2.0 to v1.3.0. The numbered checkpoint `recording/09-dependabot` polls the actual PR target, `recording/dependabot`. The merge-to-deployment behavior remains unverified until a live test; the recording PR is reserved unmerged.
 
 ## Renovate as an alternative
 

@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1
 
-# ---- Build stage: compile Tailwind CSS -------------------------------------
 FROM node:24-slim AS styles
 
 WORKDIR /build
@@ -11,7 +10,6 @@ RUN npm ci
 COPY tailwind.input.css template.html ./
 RUN npx @tailwindcss/cli -i tailwind.input.css -o static/styles.css
 
-# ---- Runtime stage: Python 3.12 stdlib only --------------------------------
 FROM python:3.12-slim
 
 ARG APP_VERSION=dev

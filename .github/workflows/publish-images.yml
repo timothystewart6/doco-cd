@@ -1,11 +1,3 @@
-# Publish the demo app image to GHCR on v* tags (releases and pre-releases,
-# e.g. v1.0.0, v1.0.0-rc.1).
-#
-# Scope: BUILD AND PUBLISH ONLY. This workflow never deploys the demo apps to
-# any Docker host; deployment is done exclusively by the Doco-CD controller
-# (see docs/architecture.md). Tags are immutable: there is deliberately no
-# job or step that overwrites a previously pushed tag, and `latest` is never
-# used for demo releases.
 name: Publish Images
 
 on:
@@ -23,11 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        # Pinned to a stable major version; maintained by the GitHub org.
         uses: actions/checkout@v4
 
       - name: Set up QEMU
-        # Enables emulation for the linux/arm64 leg of the multi-arch build.
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
@@ -41,8 +31,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compute APP_VERSION
-        # Image tag keeps the full ref (v1.0.0), but the app's build-arg gets
-        # the tag without the leading v, per the release contract.
         run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
       - name: Build and push
@@ -62,7 +50,3 @@ jobs:
             org.opencontainers.image.source=https://github.com/timothystewart6/doco-cd
             org.opencontainers.image.version=${{ github.ref_name }}
             org.opencontainers.image.revision=${{ github.sha }}
-          # NOTE: org.opencontainers.image.licenses is intentionally omitted.
-          # The repo has no LICENSE file yet. Once the project picks a license
-          # and a LICENSE file exists, add:
-          #   org.opencontainers.image.licenses=<SPDX identifier>

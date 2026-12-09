@@ -23,11 +23,10 @@ def test_stable_table_matches_contract():
 def test_stable_palettes_are_deterministic():
     for version in STABLE_PALETTES:
         assert palette_for(version) == palette_for(version)
-        assert palette_for(version) is not palette_for(version)  # fresh copies
+        assert palette_for(version) is not palette_for(version)
 
 
 def test_stable_table_resolves_without_v_prefix():
-    # The publish workflow passes APP_VERSION without the leading "v".
     for version, family in {
         "1.0.0": "blue",
         "1.1.0": "green",
@@ -46,8 +45,6 @@ def test_stable_palette_identical_with_and_without_v_prefix():
 
 
 def test_v_normalization_only_strips_single_leading_v_before_digit():
-    # Only the documented "v<major>" form is normalized; everything else
-    # falls through to the hash-based custom palette.
     for version in ("vv1.3.0", "vabc", "v", "V1.3.0", "1.3.0.0"):
         assert palette_for(version)["name"] == "custom"
 
@@ -68,8 +65,6 @@ def test_fallback_differs_across_versions():
 
 
 def test_fallback_hash_uses_original_input_string():
-    # Normalization applies only to the stable-table lookup; the hash runs on
-    # the original string, so prefixed and unprefixed forms differ in fallback.
     assert palette_for("v2.0.0") != palette_for("2.0.0")
     assert palette_for("v2.0.0") == palette_for("v2.0.0")
 

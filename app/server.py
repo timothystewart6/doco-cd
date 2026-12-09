@@ -27,7 +27,6 @@ DEFAULT_WELCOME_MESSAGE = "Hello World"
 DEFAULT_DOCKER_HOST_NAME = "docker-01"
 DEFAULT_SECRET_FILE = "/run/secrets/demo_secret"
 
-# Stable version-to-palette table, shared with docs/architecture.md.
 STABLE_PALETTES: dict[str, dict[str, str]] = {
     "v1.0.0": {"name": "blue", "from": "#0b1e4b", "to": "#1d4ed8"},
     "v1.1.0": {"name": "green", "from": "#052e16", "to": "#15803d"},
@@ -35,7 +34,6 @@ STABLE_PALETTES: dict[str, dict[str, str]] = {
     "v1.3.0": {"name": "amber", "from": "#451a03", "to": "#b45309"},
 }
 
-# Captured once at process start, ISO-8601 UTC.
 STARTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 INFO_KEYS = (
@@ -64,7 +62,6 @@ def resolve_secret_bytes(
         with open(secret_file, "rb") as handle:
             data = handle.read()
     except OSError:
-        # Observe misconfiguration without ever logging secret material.
         print(f"DEMO_SECRET_FILE is set but not readable: {secret_file}", file=sys.stderr)
         return None
     return data or None

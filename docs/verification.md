@@ -41,7 +41,7 @@ Acceptance test log for the demo. Every row is filled by whoever ran the test. R
 | 15 | 1Password rotation reaches app after redeploy | TBD | controller + 1Password | v0.139.0 | | Not instant, note cache TTL in effect |
 | 16 | Native compose secret delivered at `/run/secrets/demo_secret` | TBD | local or docker-01 | v1.2.0 | | Env-vs-file precedence per app contract |
 | 17 | `/info` never leaks plaintext secrets, fingerprint only | TBD | local | app contract | | Covered by app tests too |
-| 18 | Dependabot PR v1.2.0 to v1.3.0 on `recording/dependabot` | TBD | GitHub | v1.3.0 | | PR reserved for recording |
+| 18 | Dependabot PR v1.2.0 to v1.3.0 on `recording/dependabot` | PASS | GitHub | v1.3.0 | [PR #4](https://github.com/timothystewart6/doco-cd/pull/4) | Genuine bot PR reserved for recording; merge-to-deployment not tested |
 | 19 | Merged Dependabot PR deploys amber v1.3.0 | TBD | GitHub + docker-01 | v1.3.0 | | Includes poll reference switch |
 | 20 | Controller outage does not affect running apps | TBD | multi-host | v0.139.0 | | |
 

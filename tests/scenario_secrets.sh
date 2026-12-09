@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# External secrets mechanics + native Compose secrets over the docker-02
-# context. Uses a disposable local OpenBao (vault image) as the provider to
-# validate provider-chain mechanics; the live 1Password Connect acceptance is
-# owned by the lead (see tests/RESEARCH.md "UNVERIFIED" section).
-#
-# STATUS: STAGED for QA. Marked UNVERIFIED until run with a live provider.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -22,7 +16,6 @@ if ! docker inspect "$BAO_NAME" >/dev/null 2>&1; then
     -p 127.0.0.1:18200:8200 \
     hashicorp/vault:latest server -dev >/dev/null
   sleep 4
-  # seed a KV secret (KV v2 at secret/)
   docker exec "$BAO_NAME" sh -c \
     "export VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=$BAO_TOKEN; \
      vault secrets enable -path=secret kv-v2; \
