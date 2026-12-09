@@ -1,4 +1,4 @@
 - source: git
   url: https://github.com/timothystewart6/doco-cd.git
-  reference: recording/04-first-deployment
+  reference: recording/05-updates
   interval: 15
