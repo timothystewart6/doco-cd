@@ -1,4 +1,4 @@
 - source: git
   url: https://github.com/timothystewart6/doco-cd.git
-  reference: recording/07-multi-host
+  reference: recording/08-secrets
   interval: 15
