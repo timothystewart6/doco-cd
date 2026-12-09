@@ -2,3 +2,10 @@ name: gitops-demo
 working_dir: deployments/docker-01
 remove_orphans: false
 prune_images: false
+reconciliation:
+  enabled: true
+  events:
+    - destroy
+    - kill
+    - unhealthy
+  restart_timeout: 10s

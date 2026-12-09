@@ -1,4 +1,4 @@
 - source: git
   url: https://github.com/timothystewart6/doco-cd.git
-  reference: recording/05-updates
+  reference: recording/06-reconciliation
   interval: 15
