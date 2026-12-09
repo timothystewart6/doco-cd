@@ -1,19 +1,4 @@
-# Doco-CD poll configuration (mounted into the controller at
-# /etc/doco-cd/poll.yaml via bootstrap/compose.yaml).
-#
-# THE WATCHED REPOSITORY: the demo repository itself. In normal operation this
-# is the public GitHub repo. Pinned ref "main" is the default; the video
-# RECORDING uses the "recording/initial" branch (empty deployments/ -> clean
-# start) and "recording/dependabot" (v1.2.0 pin). Swap `reference` to the
-# recording branch while filming.
-#
-# Poll interval: 15-30s is the sweet spot for a demo - short enough to feel
-# responsive after a commit, long enough to avoid needless Git traffic.
-# Local-filesystem polling (source: git, url: /path) is used by tests/ for fast
-# iteration; it also watches the git dir and triggers immediately on commit.
 - source: git
   url: https://github.com/timothystewart6/doco-cd.git
-  # reference: main      # default for the reference project
-  # reference: recording/initial   # recording clean start (empty deployments/)
-  reference: main
+  reference: recording/03-introduction
   interval: 15

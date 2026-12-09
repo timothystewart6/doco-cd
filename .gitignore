@@ -1,26 +1,4 @@
-# Environment and secrets - never commit
 .env
 .env.*
 !.env.example
-secrets.env
-*.sops.env
-!*.sops.env.example
-age.key
-op_connect_token*
-1password-credentials.json
-
-# Local tooling and scratch
-.venv/
-__pycache__/
-*.pyc
-node_modules/
-.pytest_cache/
-.DS_Store
-
-# Local controller runtime data
 controller-data/
-dind-data/
-
-# Build artifacts
-dist/
-*.tgz

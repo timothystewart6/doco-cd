@@ -1,45 +1,15 @@
-# Doco-CD controller (bootstrap). Runs the controller on the local Docker
-# engine and points it at the deployment repository via poll.yaml.
-#
-# Pinned: ghcr.io/kimdre/doco-cd:0.139.0
-# NOTE: the GHCR tag for this release is "0.139.0" (no leading "v") even though
-# the container reports version v0.139.0 - the publish workflow strips the "v"
-# (see upstream .github/workflows/build.yaml: APP_VERSION=${GITHUB_REF#refs/tags/v}).
-# docs/architecture.md writes "v0.139.0"; the pullable tag is 0.139.0.
 services:
   doco-cd:
     image: ghcr.io/kimdre/doco-cd:0.139.0
     restart: unless-stopped
     environment:
       TZ: America/Chicago
-      # Poll definitions are mounted as a file (multiline YAML does not belong
-      # in .env). See poll.yaml for the watched repository/interval.
       POLL_CONFIG_FILE: /etc/doco-cd/poll.yaml
-      # Git access token for PRIVATE repositories, scoped to hosts that may
-      # receive it. Fill GIT_ACCESS_TOKEN in .env (never commit it).
       GIT_ACCESS_TOKEN: ${GIT_ACCESS_TOKEN:-}
       GIT_AUTH_DOMAINS: "${GIT_AUTH_DOMAINS:-- domains: [github.com]}"
-      # Optional: report deployment status back to the forge as commit statuses.
-      # GIT_COMMIT_STATUS: "true"
-      # Optional: webhook trigger (requires WEBHOOK_SECRET in .env).
-      # WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
-      # Optional: external secret provider (1Password Connect). Uncomment when
-      # the demo reaches the secrets segment; see examples/secrets/.
-      # SECRET_PROVIDER: 1password
-      # SECRET_PROVIDER_CONNECT_HOST: http://op-connect-api:8080
-      # SECRET_PROVIDER_CONNECT_TOKEN: ${SECRET_PROVIDER_CONNECT_TOKEN:-}
     volumes:
-      # Local engine socket = the "default" context used by docker-01.
       - /var/run/docker.sock:/var/run/docker.sock
-      # Docker context store: required so `context: docker-02` (SSH) resolves
-      # inside the controller. Read-only; see Docker-Contexts docs.
-      - ~/.docker:/root/.docker:ro
-      # SSH keys + known_hosts: required for the docker-02 SSH context.
-      - ~/.ssh:/root/.ssh:ro
-      # Poll config (mounted read-only from the repo checkout on the host).
       - ./poll.yaml:/etc/doco-cd/poll.yaml:ro
-      # Persistent artifact/state volume (acquired from the seed .gitignore:
-      # controller-data/).
       - controller-data:/data
 
 volumes:
