@@ -9,3 +9,5 @@ context: docker-02
 working_dir: deployments/docker-02
 remove_orphans: false
 prune_images: false
+external_secrets:
+  DEMO_SECRET: "op://Automation/Doco-CD Demo/password"

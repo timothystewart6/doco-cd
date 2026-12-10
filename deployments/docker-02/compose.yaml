@@ -7,6 +7,10 @@ services:
     environment:
       DOCKER_HOST_NAME: docker-02
       WELCOME_MESSAGE: Hello World
+      DEMO_SECRET: "${DEMO_SECRET}"
+      SECRET_PROVIDER: 1password
+      SECRET_PROVIDER_CONNECT_HOST: ${SECRET_PROVIDER_CONNECT_HOST}
+      SECRET_PROVIDER_CONNECT_TOKEN: ${SECRET_PROVIDER_CONNECT_TOKEN}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
       interval: 10s
