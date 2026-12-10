@@ -7,6 +7,9 @@ services:
       POLL_CONFIG_FILE: /etc/doco-cd/poll.yaml
       GIT_ACCESS_TOKEN: ${GIT_ACCESS_TOKEN:-}
       GIT_AUTH_DOMAINS: "${GIT_AUTH_DOMAINS:-- domains: [github.com]}"
+      SECRET_PROVIDER: 1password
+      SECRET_PROVIDER_CONNECT_HOST: ${SECRET_PROVIDER_CONNECT_HOST}
+      SECRET_PROVIDER_CONNECT_TOKEN: ${SECRET_PROVIDER_CONNECT_TOKEN}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./poll.yaml:/etc/doco-cd/poll.yaml:ro
