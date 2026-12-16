@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/timothystewart6/doco-cd-demo:v1.0.0
+    image: ghcr.io/timothystewart6/doco-cd-demo:v1.3.0
     restart: unless-stopped
     ports:
       - "${GITOPS_DEMO_PORT:-8080}:8080"
