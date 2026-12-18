@@ -17,7 +17,7 @@ Acceptance test log for the demo. Every row is filled by whoever ran the test. R
 | Controller host Docker | Engine 29.10.1, Compose v5.8.1 (local test engine, per contract) |
 | docker-01 host | TBD (Ubuntu 24.04 VM, `<HOST1_IP>`) |
 | docker-02 host | TBD (Ubuntu 24.04 VM, `<HOST2_IP>`, SSH context) |
-| Repo branches used | feat/doco-cd-gitops-demo (integration), recording/initial, recording/dependabot |
+| Repo branches used | feat/doco-cd-gitops-demo (integration; deleted after merge), recording/initial, recording/dependabot |
 | Test date / operator | 2026-12-05/06, lead + QA + gitops agents |
 
 ## Results
