@@ -111,7 +111,7 @@ Same mapping in app, docs, screenshots, runbook.
 ## Branch structure
 
 - `main` is the complete reference project, including source, tests and documentation.
-- Numbered `recording/03-introduction` through `recording/09-dependabot` are minimal section checkpoints. See [the recording runbook](recording/runbook.md) for their contents and starting states.
+- Numbered `recording/03-introduction` through `recording/09-dependabot` are minimal section checkpoints.
 - `recording/initial` is a legacy clean-start branch. `recording/dependabot` remains the actual Dependabot target; the numbered final checkpoint points its poll configuration at that target to preserve the existing bot PR.
 - Start a new take from a checkpoint on a fresh branch; never force-push shared history.
 
